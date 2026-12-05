@@ -8,295 +8,299 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-21 22:53+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-05 21:24+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Swedish <https://hosted.weblate.org/projects/gnome-mosaic/"
+"gnome-extension/sv/>\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: panel_settings.js:15
 msgid "Mosaic"
-msgstr ""
+msgstr "Mosaic"
 
 #: panel_settings.js:31
 msgid "Tiled window management"
-msgstr ""
+msgstr "Hantering av sida vid sida-placerade fönster"
 
 #: panel_settings.js:51 prefs.js:140
 msgid "Smart Gaps"
-msgstr ""
+msgstr "Smarta mellanrum"
 
 #: panel_settings.js:58 prefs.js:111
 msgid "Show Active Hint"
-msgstr ""
+msgstr "Visa markering av aktivt fönster"
 
 #: panel_settings.js:65
 msgid "Move Pointer With Focus"
-msgstr ""
+msgstr "Flytta pekaren med fokus"
 
 #: panel_settings.js:72 floating_exceptions/main.js:171
 msgid "Floating Window Exceptions"
-msgstr ""
+msgstr "Undantag för flytande fönster"
 
 #: panel_settings.js:79
 msgid "Settings"
-msgstr ""
+msgstr "Inställningar"
 
 #: prefs.js:20
 msgid "Keybindings"
-msgstr ""
+msgstr "Kortkommandon"
 
 #: prefs.js:24
 msgid "Focus"
-msgstr ""
+msgstr "Fokus"
 
 #: prefs.js:28
 msgid "Focus left window"
-msgstr ""
+msgstr "Fokusera på fönstret till vänster"
 
 #: prefs.js:29
 msgid "Focus down window"
-msgstr ""
+msgstr "Fokusera på fönstret nedanför"
 
 #: prefs.js:30
 msgid "Focus up window"
-msgstr ""
+msgstr "Fokusera på fönstret ovanför"
 
 #: prefs.js:31
 msgid "Focus right window"
-msgstr ""
+msgstr "Fokusera på fönstret till höger"
 
 #: prefs.js:32
 msgid "Toggle auto-tiling"
-msgstr ""
+msgstr "Växla automatisk fönsterplacering"
 
 #: prefs.js:33
 msgid "Toggle floating/tiling mode"
-msgstr ""
+msgstr "Växla mellan flytande fönster och fönster sida vid sida"
 
 #: prefs.js:34
 msgid "Toggle tiling orientation"
-msgstr ""
+msgstr "Växla orientering för fönsterplaceringen"
 
 #: prefs.js:37
 msgid "Tiling"
-msgstr ""
+msgstr "Fönster sida vid sida"
 
 #: prefs.js:41
 msgid "Enter adjustment mode"
-msgstr ""
+msgstr "Aktivera justeringsläget"
 
 #: prefs.js:42
 msgid "Accept tiling changes"
-msgstr ""
+msgstr "Godkänn ändringar av fönsterplaceringen"
 
 #: prefs.js:43
 msgid "Reject tiling changes"
-msgstr ""
+msgstr "Avvisa ändringar av fönsterplaceringen"
 
 #: prefs.js:46
 msgid "Toggle tiling orientation (adjustment mode)"
-msgstr ""
+msgstr "Växla orientering för fönsterplaceringen (justeringsläget)"
 
 #: prefs.js:48
 msgid "Move window left"
-msgstr ""
+msgstr "Flytta fönstret åt vänster"
 
 #: prefs.js:49
 msgid "Move window down"
-msgstr ""
+msgstr "Flytta fönstret nedåt"
 
 #: prefs.js:50
 msgid "Move window up"
-msgstr ""
+msgstr "Flytta fönstret uppåt"
 
 #: prefs.js:51
 msgid "Move window right"
-msgstr ""
+msgstr "Flytta fönstret åt höger"
 
 #: prefs.js:52
 msgid "Move window left (global)"
-msgstr ""
+msgstr "Flytta fönstret åt vänster (globalt)"
 
 #: prefs.js:53
 msgid "Move window down (global)"
-msgstr ""
+msgstr "Flytta fönstret nedåt (globalt)"
 
 #: prefs.js:54
 msgid "Move window up (global)"
-msgstr ""
+msgstr "Flytta fönstret uppåt (globalt)"
 
 #: prefs.js:55
 msgid "Move window right (global)"
-msgstr ""
+msgstr "Flytta fönstret åt höger (globalt)"
 
 #: prefs.js:58
 msgid "Resizing"
-msgstr ""
+msgstr "Ändra storlek"
 
 #: prefs.js:62
 msgid "Toggle resize mode"
-msgstr ""
+msgstr "Växla storleksändringsläge"
 
 #: prefs.js:63
 msgid "Grow window left"
-msgstr ""
+msgstr "Gör fönstret bredare åt vänster"
 
 #: prefs.js:64
 msgid "Shrink window left"
-msgstr ""
+msgstr "Gör fönstret smalare från vänster"
 
 #: prefs.js:65
 msgid "Grow window up"
-msgstr ""
+msgstr "Gör fönstret högre uppåt"
 
 #: prefs.js:66
 msgid "Shrink window up"
-msgstr ""
+msgstr "Gör fönstret lägre uppifrån"
 
 #: prefs.js:67
 msgid "Grow window right"
-msgstr ""
+msgstr "Gör fönstret bredare åt höger"
 
 #: prefs.js:68
 msgid "Shrink window right"
-msgstr ""
+msgstr "Gör fönstret smalare från höger"
 
 #: prefs.js:69
 msgid "Grow window down"
-msgstr ""
+msgstr "Gör fönstret högre nedåt"
 
 #: prefs.js:70
 msgid "Shrink window down"
-msgstr ""
+msgstr "Gör fönstret lägre nedifrån"
 
 #: prefs.js:73
 msgid "Window Management"
-msgstr ""
+msgstr "Fönsterhantering"
 
 #: prefs.js:77
 msgid "Swap window left"
-msgstr ""
+msgstr "Byt plats på fönstret åt vänster"
 
 #: prefs.js:78
 msgid "Swap window down"
-msgstr ""
+msgstr "Byt plats på fönstret nedåt"
 
 #: prefs.js:79
 msgid "Swap window up"
-msgstr ""
+msgstr "Byt plats på fönstret uppåt"
 
 #: prefs.js:80
 msgid "Swap window right"
-msgstr ""
+msgstr "Byt plats på fönstret åt höger"
 
 #: prefs.js:83
 msgid "Workspace Management"
-msgstr ""
+msgstr "Arbetsytehantering"
 
 #: prefs.js:87
 msgid "Move window to the upper workspace"
-msgstr ""
+msgstr "Flytta fönstret till arbetsytan ovanför"
 
 #: prefs.js:88
 msgid "Move window to the lower workspace"
-msgstr ""
+msgstr "Flytta fönstret till arbetsytan nedanför"
 
 #: prefs.js:89
 msgid "Move window to the upper monitor"
-msgstr ""
+msgstr "Flytta fönstret till bildskärmen ovanför"
 
 #: prefs.js:90
 msgid "Move window to the lower monitor"
-msgstr ""
+msgstr "Flytta fönstret till bildskärmen nedanför"
 
 #: prefs.js:91
 msgid "Move window to the leftward monitor"
-msgstr ""
+msgstr "Flytta fönstret till bildskärmen till vänster"
 
 #: prefs.js:92
 msgid "Move window to the rightward monitor"
-msgstr ""
+msgstr "Flytta fönstret till bildskärmen till höger"
 
 #: prefs.js:103
 msgid "General"
-msgstr ""
+msgstr "Allmänt"
 
 #: prefs.js:107
 msgid "Appearance"
-msgstr ""
+msgstr "Utseende"
 
 #: prefs.js:116
 msgid "Show Window Titles"
-msgstr ""
+msgstr "Visa fönstertitlar"
 
 #: prefs.js:121
 msgid "Show Indicator Panel"
-msgstr ""
+msgstr "Visa indikator i panelen"
 
 #: prefs.js:126
 msgid "Show Minimize to Tray Windows"
-msgstr ""
+msgstr "Visa fönster som minimerats till systemfältet"
 
 #: prefs.js:131
 msgid "Behavior"
-msgstr ""
+msgstr "Beteende"
 
 #: prefs.js:135
 msgid "Snap to Grid (Floating Mode)"
-msgstr ""
+msgstr "Fäst mot rutnätet (flytande läge)"
 
 #: prefs.js:145
 msgid "Mouse Cursor Follows Active Window"
-msgstr ""
+msgstr "Muspekaren följer det aktiva fönstret"
 
 #: prefs.js:150
 msgid "Mouse Cursor Focus Position"
-msgstr ""
+msgstr "Muspekarens position vid fokus"
 
 #: prefs.js:158
 msgid "Layout"
-msgstr ""
+msgstr "Layout"
 
 #: prefs.js:162
 msgid "Active Hint Width"
-msgstr ""
+msgstr "Bredd på markering av aktivt fönster"
 
 #: prefs.js:172
 msgid "Gap Width"
-msgstr ""
+msgstr "Mellanrummets bredd"
 
 #: prefs.js:185
 msgid "Advanced"
-msgstr ""
+msgstr "Avancerat"
 
 #: prefs.js:190
 msgid "Log Level"
-msgstr ""
+msgstr "Loggnivå"
 
 #: prefs.js:213
 msgid "Disabled"
-msgstr ""
+msgstr "Inaktiverat"
 
 #: prefs.js:249
 msgid "New accelerator…"
-msgstr ""
+msgstr "Nytt kortkommando…"
 
 #: floating_exceptions/main.js:13
 msgid "System Exceptions"
-msgstr ""
+msgstr "Systemundantag"
 
 #: floating_exceptions/main.js:14
 msgid "Updated based on validated user reports."
-msgstr ""
+msgstr "Uppdateras utifrån verifierade användarrapporter."
 
 #: floating_exceptions/main.js:43
 msgid "Add exceptions by selecting currently running applications and windows."
 msgstr ""
+"Lägg till undantag genom att välja program och fönster som körs just nu."
 
 #: floating_exceptions/main.js:258
 msgid "GNOME Mosaic Floating Window Exceptions"
-msgstr ""
+msgstr "GNOME Mosaic: undantag för flytande fönster"
