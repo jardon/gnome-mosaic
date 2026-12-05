@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-21 22:53+0000\n"
-"PO-Revision-Date: 2026-12-05 21:24+0000\n"
+"PO-Revision-Date: 2026-12-05 21:28+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/gnome-mosaic/"
@@ -26,7 +26,7 @@ msgstr "Mosaic"
 
 #: panel_settings.js:31
 msgid "Tiled window management"
-msgstr "Hantering av sida vid sida-placerade fönster"
+msgstr "Hantering av fönster sida vid sida"
 
 #: panel_settings.js:51 prefs.js:140
 msgid "Smart Gaps"
@@ -86,7 +86,7 @@ msgstr "Växla orientering för fönsterplaceringen"
 
 #: prefs.js:37
 msgid "Tiling"
-msgstr "Fönster sida vid sida"
+msgstr "Fönsterplacering"
 
 #: prefs.js:41
 msgid "Enter adjustment mode"
