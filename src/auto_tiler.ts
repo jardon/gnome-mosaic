@@ -40,6 +40,8 @@ export class AutoTiler {
      * may update the associations in the auto-tiler world.
      */
     attach_swap(ext: Ext, a: Entity, b: Entity) {
+        if (ecs.entity_eq(a, b)) return;
+
         const a_ent = this.attached.get(a),
             b_ent = this.attached.get(b);
 
@@ -54,19 +56,36 @@ export class AutoTiler {
         if (!a_fork || !b_fork) return;
 
         const a_fn = a_fork.replace_window(a_win, b_win);
-        this.forest.on_attach(a_ent, b);
-
         const b_fn = b_fork.replace_window(b_win, a_win);
-        this.forest.on_attach(b_ent, a);
 
-        if (a_fn) a_fn();
-        if (b_fn) b_fn();
+        if (!a_fn || !b_fn) return;
+
+        a_fn();
+        b_fn();
+
+        this.forest.on_attach(a_ent, b);
+        this.forest.on_attach(b_ent, a);
 
         a_win.meta.get_compositor_private()?.show();
         b_win.meta.get_compositor_private()?.show();
 
-        this.tile(ext, a_fork, a_fork.area);
-        this.tile(ext, b_fork, b_fork.area);
+        const is_ancestor = (ancestor: Entity, descendant: Entity): boolean => {
+            let cur = this.forest.parents.get(descendant);
+            while (cur) {
+                if (ecs.entity_eq(cur, ancestor)) return true;
+                cur = this.forest.parents.get(cur);
+            }
+            return false;
+        };
+
+        if (ecs.entity_eq(a_ent, b_ent) || is_ancestor(a_ent, b_ent)) {
+            this.tile(ext, a_fork, a_fork.area);
+        } else if (is_ancestor(b_ent, a_ent)) {
+            this.tile(ext, b_fork, b_fork.area);
+        } else {
+            this.tile(ext, a_fork, a_fork.area);
+            this.tile(ext, b_fork, b_fork.area);
+        }
     }
 
     update_toplevel(
@@ -316,6 +335,79 @@ export class AutoTiler {
         }
 
         return null;
+    }
+
+    /** Swaps `win` with the largest tiled window on its monitor and workspace.
+     *
+     * On area ties (within 5%, absorbing 32px grid snapping), prefers the
+     * top-leftmost window as the master slot. Returns `true` if a swap occurred.
+     */
+    promote_to_master(ext: Ext, win: ShellWindow): boolean {
+        if (
+            !win.is_tilable(ext) ||
+            win.meta.minimized ||
+            win.meta.is_fullscreen() ||
+            win.is_maximized() ||
+            !this.attached.contains(win.entity)
+        ) {
+            return false;
+        }
+
+        let id = ext.workspace_id(win);
+        if (ext.should_ignore_workspace(id[0])) {
+            id = [id[0], 0];
+        }
+
+        const toplevel_entity = this.forest.find_toplevel(id);
+        if (!toplevel_entity) return false;
+
+        const toplevel = this.forest.forks.get(toplevel_entity);
+        if (!toplevel || !toplevel.right) return false;
+
+        let target: ShellWindow | null = null;
+        let target_size = 0;
+        let target_rect: Rectangle | null = null;
+
+        for (const child of this.forest.iter(toplevel_entity, NodeKind.WINDOW)) {
+            const candidate = ext.windows.get(
+                (child.inner as node.NodeWindow).entity
+            );
+            if (
+                !candidate ||
+                !candidate.is_tilable(ext) ||
+                candidate.meta.minimized ||
+                candidate.meta.is_fullscreen() ||
+                candidate.is_maximized() ||
+                !this.attached.contains(candidate.entity)
+            ) {
+                continue;
+            }
+
+            const rect = candidate.rect();
+            const size = rect.width * rect.height;
+            const is_larger = size > target_size * 1.05;
+            const is_tie =
+                target_size > 0 &&
+                Math.abs(size - target_size) <=
+                    Math.max(size, target_size) * 0.05;
+            const is_earlier_pos =
+                target_rect !== null &&
+                (rect.x < target_rect.x ||
+                    (rect.x === target_rect.x && rect.y < target_rect.y));
+
+            if (!target || is_larger || (is_tie && is_earlier_pos)) {
+                target = candidate;
+                target_size = size;
+                target_rect = rect;
+            }
+        }
+
+        if (!target || ecs.entity_eq(target.entity, win.entity)) {
+            return false;
+        }
+
+        this.attach_swap(ext, target.entity, win.entity);
+        return true;
     }
 
     /** Performed when a window that has been dropped is destined to be tiled
