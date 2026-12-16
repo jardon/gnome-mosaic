@@ -221,8 +221,6 @@ export class Ext extends Ecs.System<ExtEvent> {
     /** Store for names associated with windows */
     names: Ecs.Storage<string> = this.register_storage();
 
-    new_s: null | SignalID = null;
-
     schedule_idle_timeout: null | SignalID = null;
 
     /** Signal ID which handles size-changed signals */
@@ -611,23 +609,16 @@ export class Ext extends Ecs.System<ExtEvent> {
             const old = this.size_requests.get(win.meta);
 
             if (old) {
-                try {
-                    GLib.source_remove(old);
-                } catch (_) {}
+                GLib.source_remove(old);
             }
 
-            if (this.new_s) {
-                GLib.source_remove(this.new_s);
-                this.new_s = null;
-            }
-
-            this.new_s = GLib.timeout_add(GLib.PRIORITY_LOW, 500, () => {
-                this.register(Events.window_event(win, WindowEvent.Size));
+            const id = GLib.timeout_add(GLib.PRIORITY_LOW, 500, () => {
                 this.size_requests.delete(win.meta);
+                this.register(Events.window_event(win, WindowEvent.Size));
                 return false;
             });
 
-            this.size_requests.set(win.meta, this.new_s);
+            this.size_requests.set(win.meta, id);
         };
 
         this.connect_meta(win, 'workspace-changed', () => {
@@ -743,6 +734,7 @@ export class Ext extends Ecs.System<ExtEvent> {
             GLib.PRIORITY_LOW,
             500,
             () => {
+                this.exception_select_timeout = null;
                 this.exception_selecting = true;
                 overview.show();
                 return false;
@@ -913,7 +905,11 @@ export class Ext extends Ecs.System<ExtEvent> {
             window.destroying = true;
             window.disconnect_display_signals();
 
-            this.size_requests.delete(window.meta);
+            const size_request = this.size_requests.get(window.meta);
+            if (size_request) {
+                GLib.source_remove(size_request);
+                this.size_requests.delete(window.meta);
+            }
 
             // Disconnect all signals on this window
             this.window_signals.take_with(win, signals => {
@@ -2479,7 +2475,6 @@ export class Ext extends Ecs.System<ExtEvent> {
             'drag_signal',
             'workareas_update',
             'displays_updating',
-            'new_s',
             'exception_select_timeout',
             'border_timeout',
         ];
@@ -2491,6 +2486,11 @@ export class Ext extends Ecs.System<ExtEvent> {
                 this[prop] = null as any;
             }
         }
+
+        for (const [, id] of this.size_requests) {
+            GLib.source_remove(id);
+        }
+        this.size_requests.clear();
 
         for (const window of this.windows.values()) {
             window.timeouts_remove();
@@ -2661,7 +2661,13 @@ export class Ext extends Ecs.System<ExtEvent> {
                 100,
                 () => {
                     if (!this.movements.is_empty()) return true;
-                    return func();
+                    const id = this.schedule_idle_timeout;
+                    this.schedule_idle_timeout = null;
+                    const cont = func();
+                    if (cont && this.schedule_idle_timeout === null) {
+                        this.schedule_idle_timeout = id;
+                    }
+                    return cont;
                 }
             );
         } else {
