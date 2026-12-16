@@ -167,36 +167,39 @@ export class Forest extends Ecs.World {
 
         if (is_left) {
             if (fork.right) {
+                const old_left = fork.left;
+                const old_right = fork.right;
                 const new_fork = this.create_fork(
-                    fork.left,
-                    fork.right,
+                    old_left,
+                    old_right,
                     fork.area_of_right(ext),
                     fork.workspace,
                     fork.monitor
                 )[0];
                 fork.right = Node.Node.fork(new_fork);
                 this.parents.insert(new_fork, fork.entity);
-                this.on_attach(new_fork, window);
+                this.reassign_sibling(old_left, new_fork);
+                this.reassign_sibling(old_right, new_fork);
             } else {
-                this.on_attach(fork.entity, window);
                 fork.right = fork.left;
             }
 
             fork.left = node;
         } else {
             if (fork.right) {
+                const old_left = fork.left;
+                const old_right = fork.right;
                 const new_fork = this.create_fork(
-                    fork.left,
-                    fork.right,
+                    old_left,
+                    old_right,
                     fork.area_of_left(ext),
                     fork.workspace,
                     fork.monitor
                 )[0];
                 fork.left = Node.Node.fork(new_fork);
                 this.parents.insert(new_fork, fork.entity);
-                this.on_attach(new_fork, window);
-            } else {
-                this.on_attach(fork.entity, window);
+                this.reassign_sibling(old_left, new_fork);
+                this.reassign_sibling(old_right, new_fork);
             }
 
             fork.right = node;
