@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: gnome_mosaic\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-21 22:53+0000\n"
-"PO-Revision-Date: 2026-10-25 16:51+0000\n"
+"PO-Revision-Date: 2026-12-17 11:51+0000\n"
 "Last-Translator: Andi Chandler <andibing@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
 "gnome-mosaic/gnome-extension/en_GB/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: panel_settings.js:15
 msgid "Mosaic"
@@ -293,7 +293,7 @@ msgstr "System Exceptions"
 
 #: floating_exceptions/main.js:14
 msgid "Updated based on validated user reports."
-msgstr "Updated based on validated user reports"
+msgstr "Updated based on validated user reports."
 
 #: floating_exceptions/main.js:43
 msgid "Add exceptions by selecting currently running applications and windows."
