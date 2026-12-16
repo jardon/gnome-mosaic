@@ -186,7 +186,7 @@ export class Tiler {
                         case Clutter.KEY_h:
                             this.resize(
                                 Direction.Left,
-                                state && Clutter.ModifierType.SHIFT_MASK
+                                Boolean(state & Clutter.ModifierType.SHIFT_MASK)
                             );
                             break;
                         case Clutter.KEY_Right:
@@ -194,7 +194,7 @@ export class Tiler {
                         case Clutter.KEY_l:
                             this.resize(
                                 Direction.Right,
-                                state && Clutter.ModifierType.SHIFT_MASK
+                                Boolean(state & Clutter.ModifierType.SHIFT_MASK)
                             );
                             break;
                         case Clutter.KEY_Up:
@@ -202,7 +202,7 @@ export class Tiler {
                         case Clutter.KEY_k:
                             this.resize(
                                 Direction.Up,
-                                state && Clutter.ModifierType.SHIFT_MASK
+                                Boolean(state & Clutter.ModifierType.SHIFT_MASK)
                             );
                             break;
                         case Clutter.KEY_Down:
@@ -210,7 +210,7 @@ export class Tiler {
                         case Clutter.KEY_j:
                             this.resize(
                                 Direction.Down,
-                                state && Clutter.ModifierType.SHIFT_MASK
+                                Boolean(state & Clutter.ModifierType.SHIFT_MASK)
                             );
                             break;
                         default:
@@ -833,11 +833,15 @@ export class Tiler {
         if (this.resize_keymon !== null) {
             global.stage.disconnect(this.resize_keymon);
             this.resize_keymon = null;
-            Main.popModal(this.resize_grab);
+            if (this.resize_grab) {
+                Main.popModal(this.resize_grab);
+                this.resize_grab = null;
+            }
         }
 
         if (this.resize_keymon_release !== null) {
             global.stage.disconnect(this.resize_keymon_release);
+            this.resize_keymon_release = null;
         }
 
         if (this.window) {
