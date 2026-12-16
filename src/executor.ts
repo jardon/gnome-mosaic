@@ -53,11 +53,13 @@ export class OnceExecutor<X, T extends Iterable<X>> {
             const next: X = iterator.next().value;
 
             if (typeof next === 'undefined') {
+                this.#signal = null;
                 if (then) {
                     this.then_timeout = GLib.timeout_add(
                         GLib.PRIORITY_DEFAULT,
                         delay,
                         () => {
+                            this.then_timeout = null;
                             then();
                             return false;
                         }
@@ -67,7 +69,13 @@ export class OnceExecutor<X, T extends Iterable<X>> {
                 return false;
             }
 
-            return apply(next);
+            const id = this.#signal;
+            this.#signal = null;
+            const cont = apply(next);
+            if (cont && this.#signal === null) {
+                this.#signal = id;
+            }
+            return cont;
         });
     }
 
@@ -105,8 +113,15 @@ export class ChannelExecutor<X> {
 
         this.#signal = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
             const e = this.#channel.shift();
+            if (typeof e === 'undefined') return true;
 
-            return typeof e === 'undefined' ? true : apply(e);
+            const id = this.#signal;
+            this.#signal = null;
+            const cont = apply(e);
+            if (cont && this.#signal === null) {
+                this.#signal = id;
+            }
+            return cont;
         });
     }
 
