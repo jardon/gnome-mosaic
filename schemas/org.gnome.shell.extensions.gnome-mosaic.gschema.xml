@@ -234,6 +234,11 @@
         </key>
 
         <!-- Swap windows -->
+        <key type="as" name="promote-to-master">
+            <default><![CDATA[['<Super><Shift>Return','<Super><Shift>KP_Enter']]]></default>
+            <summary>Swap the focused window with the largest window on the workspace</summary>
+        </key>
+
         <key type="as" name="tile-swap-left">
             <default><![CDATA[['<Primary>Left','<Primary>KP_Left','<Primary>h']]]></default>
             <summary>Swap window left</summary>
