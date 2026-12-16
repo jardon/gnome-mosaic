@@ -3,6 +3,7 @@ import GLib from 'gi://GLib';
 
 export interface Executor<T> {
     wake<S extends Ecs.System<T>>(system: S, event: T): void;
+    stop?(): void;
 }
 
 /** Glib-based event executor */
@@ -32,6 +33,14 @@ export class GLibExecutor<T> implements Executor<T> {
 
             return true;
         });
+    }
+
+    stop(): void {
+        if (this.#event_loop !== null) {
+            GLib.source_remove(this.#event_loop);
+            this.#event_loop = null;
+        }
+        this.#events.length = 0;
     }
 }
 
