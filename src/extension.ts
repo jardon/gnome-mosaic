@@ -1868,7 +1868,17 @@ export class Ext extends Ecs.System<ExtEvent> {
                     const tiler = this.auto_tiler;
 
                     const fork = tiler.forest.forks.get(entity);
-                    if (fork) {
+                    const [win_monitor, win_workspace] = this.workspace_id(win);
+                    const expected_workspace = this.should_ignore_workspace(
+                        win_monitor
+                    )
+                        ? 0
+                        : win_workspace;
+                    if (
+                        fork &&
+                        fork.monitor === win_monitor &&
+                        fork.workspace === expected_workspace
+                    ) {
                         if (typeof attachment === 'boolean') {
                             tiler.forest.attach_fork(
                                 this,
@@ -1876,6 +1886,21 @@ export class Ext extends Ecs.System<ExtEvent> {
                                 win.entity,
                                 attachment
                             );
+                            if (
+                                fork.is_toplevel &&
+                                fork.smart_gapped &&
+                                fork.right
+                            ) {
+                                fork.smart_gapped = false;
+                                const rect = this.monitor_work_area(
+                                    fork.monitor
+                                );
+                                rect.x += this.gap_outer;
+                                rect.y += this.gap_outer;
+                                rect.width -= this.gap_outer * 2;
+                                rect.height -= this.gap_outer * 2;
+                                fork.set_area(rect);
+                            }
                             tiler.tile(this, fork, fork.area);
                             return;
                         }
