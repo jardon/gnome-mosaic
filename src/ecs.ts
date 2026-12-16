@@ -317,6 +317,11 @@ export class System<T> extends World {
         this.#executor.wake(this, event);
     }
 
+    /** Stops pending event execution */
+    stop(): void {
+        this.#executor.stop?.();
+    }
+
     /** Executs an event on the system */
     run(_event: T): void {}
 }

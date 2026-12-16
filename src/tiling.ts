@@ -855,6 +855,16 @@ export class Tiler {
         }
     }
 
+    destroy() {
+        this.exit();
+        this.queue.stop();
+
+        if (this.resize_hint.get_parent()) {
+            layoutManager.removeChrome(this.resize_hint);
+        }
+        this.resize_hint.destroy();
+    }
+
     snap(win: window.ShellWindow) {
         let mon_geom = this.ext.monitor_work_area(win.meta.get_monitor());
         if (mon_geom) {

@@ -260,18 +260,6 @@ export class Ext extends Ecs.System<ExtEvent> {
 
         this.conf.reload();
 
-        if (this.settings.int) {
-            this.settings.int.connect('changed::gtk-theme', () => {
-                this.register(Events.global(GlobalEvent.GtkThemeChanged));
-            });
-        }
-
-        if (this.settings.shell) {
-            this.settings.shell.connect('changed::name', () => {
-                this.register(Events.global(GlobalEvent.GtkShellChanged));
-            });
-        }
-
         this.dbus.FocusUp = () => this.focus_up();
         this.dbus.FocusDown = () => this.focus_down();
         this.dbus.FocusLeft = () => this.focus_left();
@@ -414,6 +402,8 @@ export class Ext extends Ecs.System<ExtEvent> {
             log.debug('CACHE SUCCESSFULLY RESTORED');
             return ext;
         } catch (error) {
+            created?.tiler.destroy();
+            created?.overlay.destroy();
             created?.dbus.destroy();
             throw error;
         }
@@ -2429,7 +2419,20 @@ export class Ext extends Ecs.System<ExtEvent> {
             this.prev_focused = [null, null];
         });
 
-        St.ThemeContext.get_for_stage(global.stage).connect(
+        if (this.settings.int) {
+            this.connect(this.settings.int, 'changed::gtk-theme', () => {
+                this.register(Events.global(GlobalEvent.GtkThemeChanged));
+            });
+        }
+
+        if (this.settings.shell) {
+            this.connect(this.settings.shell, 'changed::name', () => {
+                this.register(Events.global(GlobalEvent.GtkShellChanged));
+            });
+        }
+
+        this.connect(
+            St.ThemeContext.get_for_stage(global.stage),
             'notify::scale-factor',
             () => this.update_scale()
         );
@@ -3330,6 +3333,10 @@ declare global {
 
 export default class MosaicExtension extends Extension {
     enable() {
+        if (enableSourceId) {
+            GLib.source_remove(enableSourceId);
+            enableSourceId = 0;
+        }
         enableSourceId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             enableSourceId = 0;
             let restored = false;
@@ -3378,7 +3385,9 @@ export default class MosaicExtension extends Extension {
             ext.injections_add();
             ext.signals_attach();
 
-            layoutManager.addChrome(ext.overlay);
+            if (!ext.overlay.get_parent()) {
+                layoutManager.addChrome(ext.overlay);
+            }
 
             if (!indicator) {
                 indicator = new PanelSettings.MosaicIndicator(ext);
@@ -3405,7 +3414,7 @@ export default class MosaicExtension extends Extension {
             return;
         }
 
-        const settings = globalThis.MosaicExtension.getSettings();
+        const settings = this.getSettings();
         settings.set_string(MOSAIC_CACHED_STATE, '');
 
         if (ext) {
@@ -3426,10 +3435,15 @@ export default class MosaicExtension extends Extension {
             ext.injections_remove();
             ext.timeouts_remove();
             ext.signals_remove();
-            ext.exit_modes();
+            ext.stop();
+            ext.tiler.destroy();
+            ext.overlay.visible = false;
             disable_window_attention_handler();
 
-            layoutManager.removeChrome(ext.overlay);
+            if (ext.overlay.get_parent()) {
+                layoutManager.removeChrome(ext.overlay);
+            }
+            ext.overlay.destroy();
 
             ext.dbus.destroy();
 
