@@ -631,19 +631,34 @@ export class Forest extends Ecs.World {
         }
     }
 
-    /** Finds the largest tilable window on a monitor + workspace. */
-    largest_window_on(ext: Ext, entity: Entity): ShellWindow | null {
-        let largest_window = null;
+    /** Finds the largest tilable window on a monitor + workspace.
+     *
+     * When `preferred` is provided and its area is within 5% of the largest
+     * window (absorbing the 32px grid snapping in `Fork.measure()`), it is
+     * selected as a tie-breaker.
+     */
+    largest_window_on(
+        ext: Ext,
+        entity: Entity,
+        preferred: Entity | null = null
+    ): ShellWindow | null {
+        let largest_window: ShellWindow | null = null;
         let largest_size = 0;
+        let preferred_window: ShellWindow | null = null;
+        let preferred_size = 0;
 
-        let window_compare = (entity: Entity) => {
-            const window = ext.windows.get(entity);
-            if (window && window.is_tilable(ext)) {
+        let window_compare = (win_entity: Entity) => {
+            const window = ext.windows.get(win_entity);
+            if (window && window.is_tilable(ext) && !window.meta.minimized) {
                 const rect = window.rect();
                 const size = rect.width * rect.height;
                 if (size > largest_size) {
                     largest_size = size;
                     largest_window = window;
+                }
+                if (preferred && Ecs.entity_eq(win_entity, preferred)) {
+                    preferred_window = window;
+                    preferred_size = size;
                 }
             }
         };
@@ -654,6 +669,14 @@ export class Forest extends Ecs.World {
                     window_compare(node.inner.entity);
                     break;
             }
+        }
+
+        if (
+            preferred_window &&
+            largest_size > 0 &&
+            largest_size - preferred_size <= largest_size * 0.05
+        ) {
+            return preferred_window;
         }
 
         return largest_window;

@@ -208,6 +208,21 @@ function generateGeneralPage(gioSettings: any) {
         Gio.SettingsBindFlags.DEFAULT
     );
 
+    // Balanced Tiling
+    const balancedTilingRow = new Adw.SwitchRow({
+        title: _('Balanced Tiling'),
+        subtitle: _(
+            'Split the largest window and keep split ratios equalized'
+        ),
+    });
+    behaviorGroup.add(balancedTilingRow);
+    gioSettings.bind(
+        'balanced-tiling',
+        balancedTilingRow,
+        'active',
+        Gio.SettingsBindFlags.DEFAULT
+    );
+
     // Mouse Cursor Follows Active Window
     const mouseFollowsRow = new Adw.SwitchRow({
         title: _('Mouse Cursor Follows Active Window'),
