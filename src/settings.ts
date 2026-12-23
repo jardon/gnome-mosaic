@@ -74,6 +74,7 @@ const SHOW_TITLE = 'show-title';
 const SMART_GAPS = 'smart-gaps';
 const SNAP_TO_GRID = 'snap-to-grid';
 const TILE_BY_DEFAULT = 'tile-by-default';
+const BALANCED_TILING = 'balanced-tiling';
 const LOG_LEVEL = 'log-level';
 const SHOW_SKIPTASKBAR = 'show-skip-taskbar';
 const MOUSE_CURSOR_FOLLOWS_ACTIVE_WINDOW = 'mouse-cursor-follows-active-window';
@@ -164,6 +165,10 @@ export class ExtensionSettings {
         return this.ext.get_boolean(TILE_BY_DEFAULT);
     }
 
+    balanced_tiling(): boolean {
+        return this.ext.get_boolean(BALANCED_TILING);
+    }
+
     workspaces_only_on_primary(): boolean {
         return this.mutter
             ? this.mutter.get_boolean('workspaces-only-on-primary')
@@ -246,6 +251,10 @@ export class ExtensionSettings {
 
     set_tile_by_default(set: boolean) {
         this.ext.set_boolean(TILE_BY_DEFAULT, set);
+    }
+
+    set_balanced_tiling(set: boolean) {
+        this.ext.set_boolean(BALANCED_TILING, set);
     }
 
     set_log_level(set: number) {
