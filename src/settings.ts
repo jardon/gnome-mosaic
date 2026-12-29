@@ -69,6 +69,10 @@ const COLUMN_SIZE = 'column-size';
 const EDGE_TILING = 'edge-tiling';
 const GAP_INNER = 'gap-inner';
 const GAP_OUTER = 'gap-outer';
+const GAP_OUTER_TOP = 'gap-outer-top';
+const GAP_OUTER_RIGHT = 'gap-outer-right';
+const GAP_OUTER_BOTTOM = 'gap-outer-bottom';
+const GAP_OUTER_LEFT = 'gap-outer-left';
 const ROW_SIZE = 'row-size';
 const SHOW_TITLE = 'show-title';
 const SMART_GAPS = 'smart-gaps';
@@ -125,6 +129,22 @@ export class ExtensionSettings {
 
     gap_outer(): number {
         return this.ext.get_uint(GAP_OUTER);
+    }
+
+    gap_outer_top(): number {
+        return this.ext.get_uint(GAP_OUTER_TOP);
+    }
+
+    gap_outer_right(): number {
+        return this.ext.get_uint(GAP_OUTER_RIGHT);
+    }
+
+    gap_outer_bottom(): number {
+        return this.ext.get_uint(GAP_OUTER_BOTTOM);
+    }
+
+    gap_outer_left(): number {
+        return this.ext.get_uint(GAP_OUTER_LEFT);
     }
 
     theme(): string {
@@ -226,6 +246,22 @@ export class ExtensionSettings {
 
     set_gap_outer(gap: number) {
         this.ext.set_uint(GAP_OUTER, gap);
+    }
+
+    set_gap_outer_top(gap: number) {
+        this.ext.set_uint(GAP_OUTER_TOP, gap);
+    }
+
+    set_gap_outer_right(gap: number) {
+        this.ext.set_uint(GAP_OUTER_RIGHT, gap);
+    }
+
+    set_gap_outer_bottom(gap: number) {
+        this.ext.set_uint(GAP_OUTER_BOTTOM, gap);
+    }
+
+    set_gap_outer_left(gap: number) {
+        this.ext.set_uint(GAP_OUTER_LEFT, gap);
     }
 
     set_row_size(size: number) {
