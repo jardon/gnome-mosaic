@@ -303,12 +303,7 @@ function generateGeneralPage(gioSettings: any) {
             }),
         });
         outerGapsGroup.add(row);
-        gioSettings.bind(
-            key,
-            row,
-            'value',
-            Gio.SettingsBindFlags.DEFAULT
-        );
+        gioSettings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
     }
 
     // Group: Advanced
