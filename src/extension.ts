@@ -165,6 +165,18 @@ export class Ext extends Ecs.System<ExtEvent> {
     /** Previously-set value of the outer gap */
     gap_outer_prev: number = 0;
 
+    /** Per-side override for the gap above tiled windows (0 = use gap_outer) */
+    gap_outer_top: number = 0;
+
+    /** Per-side override for the gap right of tiled windows (0 = use gap_outer) */
+    gap_outer_right: number = 0;
+
+    /** Per-side override for the gap below tiled windows (0 = use gap_outer) */
+    gap_outer_bottom: number = 0;
+
+    /** Per-side override for the gap left of tiled windows (0 = use gap_outer) */
+    gap_outer_left: number = 0;
+
     /** Information about a current possible grab operation */
     grab_op: GrabOp.GrabOp | null = null;
 
@@ -804,6 +816,7 @@ export class Ext extends Ecs.System<ExtEvent> {
         this.set_gap_outer(this.settings.gap_outer());
         this.gap_inner_prev = this.gap_inner;
         this.gap_outer_prev = this.gap_outer;
+        this.set_gap_outer_side(this.settings);
 
         this.column_size = this.settings.column_size() * this.dpi;
         this.row_size = this.settings.row_size() * this.dpi;
@@ -1158,25 +1171,34 @@ export class Ext extends Ecs.System<ExtEvent> {
 
         if (diff != 0) {
             this.set_gap_outer(current);
-            this.update_outer_gap(diff);
+            this.update_outer_gap();
 
             Gio.Settings.sync();
         }
     }
 
-    update_outer_gap(diff: number) {
+    on_gap_outer_side() {
+        this.set_gap_outer_side(this.settings);
+        this.update_outer_gap();
+
+        Gio.Settings.sync();
+    }
+
+    update_outer_gap() {
         if (this.auto_tiler) {
-            for (const [entity] of this.auto_tiler.forest.toplevel.values()) {
-                const fork = this.auto_tiler.forest.forks.get(entity);
+            for (const f of this.auto_tiler.forest.forks.values()) {
+                if (!f.is_toplevel) continue;
 
-                if (fork) {
-                    fork.area.array[0] += diff * 4;
-                    fork.area.array[1] += diff * 4;
-                    fork.area.array[2] -= diff * 8;
-                    fork.area.array[3] -= diff * 8;
+                const monitor = this.displays[1].has(f.monitor)
+                    ? f.monitor
+                    : this.displays[0];
 
-                    this.auto_tiler.tile(this, fork, fork.area);
-                }
+                this.auto_tiler.update_toplevel(
+                    this,
+                    f,
+                    monitor,
+                    this.settings.smart_gaps()
+                );
             }
         } else {
             this.update_snapped();
@@ -1690,10 +1712,11 @@ export class Ext extends Ecs.System<ExtEvent> {
                                 this.monitor_work_area(monitor),
                                 true,
                             ];
-                            area.x += this.gap_outer;
-                            area.y += this.gap_outer;
-                            area.width -= this.gap_outer * 2;
-                            area.height -= this.gap_outer * 2;
+                            const gaps = this.outer_gaps();
+                            area.x += gaps.left;
+                            area.y += gaps.top;
+                            area.width -= gaps.left + gaps.right;
+                            area.height -= gaps.top + gaps.bottom;
                         } else if (attach_to) {
                             is_sibling = this.auto_tiler.windows_are_siblings(
                                 entity,
@@ -2155,6 +2178,48 @@ export class Ext extends Ecs.System<ExtEvent> {
         this.gap_outer = gap * 4 * this.dpi;
     }
 
+    set_gap_outer_side(settings: Settings.ExtensionSettings) {
+        this.set_gap_outer_top(settings.gap_outer_top());
+        this.set_gap_outer_right(settings.gap_outer_right());
+        this.set_gap_outer_bottom(settings.gap_outer_bottom());
+        this.set_gap_outer_left(settings.gap_outer_left());
+    }
+
+    set_gap_outer_top(gap: number) {
+        this.gap_outer_top = gap * 4 * this.dpi;
+    }
+
+    set_gap_outer_right(gap: number) {
+        this.gap_outer_right = gap * 4 * this.dpi;
+    }
+
+    set_gap_outer_bottom(gap: number) {
+        this.gap_outer_bottom = gap * 4 * this.dpi;
+    }
+
+    set_gap_outer_left(gap: number) {
+        this.gap_outer_left = gap * 4 * this.dpi;
+    }
+
+    /**
+     * Effective outer gap for each side, in pixels. A side configured
+     * with 0 falls back to the uniform gap_outer value.
+     */
+    outer_gaps(): {
+        top: number;
+        right: number;
+        bottom: number;
+        left: number;
+    } {
+        const gap = this.gap_outer;
+        return {
+            top: this.gap_outer_top > 0 ? this.gap_outer_top : gap,
+            right: this.gap_outer_right > 0 ? this.gap_outer_right : gap,
+            bottom: this.gap_outer_bottom > 0 ? this.gap_outer_bottom : gap,
+            left: this.gap_outer_left > 0 ? this.gap_outer_left : gap,
+        };
+    }
+
     async set_overlay(win: Window.ShellWindow, area?: Rectangular) {
         const rect = area ?? win.rect();
 
@@ -2232,6 +2297,12 @@ export class Ext extends Ecs.System<ExtEvent> {
                     break;
                 case 'gap-outer':
                     this.on_gap_outer();
+                    break;
+                case 'gap-outer-top':
+                case 'gap-outer-right':
+                case 'gap-outer-bottom':
+                case 'gap-outer-left':
+                    this.on_gap_outer_side();
                     break;
                 case 'show-title':
                     this.on_show_window_titles();
@@ -3074,9 +3145,13 @@ export class Ext extends Ecs.System<ExtEvent> {
         this.gap_inner_half *= diff;
         this.gap_outer_prev *= diff;
         this.gap_outer *= diff;
+        this.gap_outer_top *= diff;
+        this.gap_outer_right *= diff;
+        this.gap_outer_bottom *= diff;
+        this.gap_outer_left *= diff;
 
         this.update_inner_gap();
-        this.update_outer_gap(diff);
+        this.update_outer_gap();
     }
 
     update_snapped() {
