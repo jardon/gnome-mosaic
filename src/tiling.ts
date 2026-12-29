@@ -302,10 +302,11 @@ export class Tiler {
                     this.resize_hint.height = area.height;
 
                     let {x, y, width, height} = this.resize_hint;
-                    const wy = work_area.y + this.ext.gap_outer;
-                    const wx = work_area.x + this.ext.gap_outer;
-                    const wh = work_area.height - this.ext.gap_outer * 2;
-                    const ww = work_area.width - this.ext.gap_outer * 2;
+                    const gaps = this.ext.outer_gaps();
+                    const wy = work_area.y + gaps.top;
+                    const wx = work_area.x + gaps.left;
+                    const wh = work_area.height - gaps.top - gaps.bottom;
+                    const ww = work_area.width - gaps.left - gaps.right;
 
                     this.resize_up.visible = y > wy;
                     this.resize_left.visible = x > wx;
