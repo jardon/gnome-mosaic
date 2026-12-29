@@ -281,6 +281,36 @@ function generateGeneralPage(gioSettings: any) {
         gioSettings.set_uint('gap-outer', gapWidthRow.get_value());
     });
 
+    // Outer Gaps: per-side margins around the tiled area
+    const outerGapsGroup = new Adw.PreferencesGroup({
+        title: _('Outer Gaps'),
+    });
+    page.add(outerGapsGroup);
+
+    const outerGapRows = [
+        ['gap-outer-top', _('Gap Top')],
+        ['gap-outer-bottom', _('Gap Bottom')],
+        ['gap-outer-left', _('Gap Left')],
+        ['gap-outer-right', _('Gap Right')],
+    ];
+    for (const [key, title] of outerGapRows) {
+        const row = new Adw.SpinRow({
+            title,
+            adjustment: new Gtk.Adjustment({
+                lower: 0,
+                upper: 100,
+                step_increment: 1,
+            }),
+        });
+        outerGapsGroup.add(row);
+        gioSettings.bind(
+            key,
+            row,
+            'value',
+            Gio.SettingsBindFlags.DEFAULT
+        );
+    }
+
     // Group: Advanced
     const advancedGroup = new Adw.PreferencesGroup({
         title: _('Advanced'),
