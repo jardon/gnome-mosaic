@@ -71,7 +71,7 @@ const MosaicIndicator = GObject.registerClass(
             Main.panel.statusArea.quickSettings.addExternalIndicator(this);
         }
 
-        set_active(active: boolean) {
+        set_active(active: boolean, ext?: Ext) {
             this._toggle.set({checked: active});
             this._toggle.gicon = active
                 ? this._icon_auto_on
@@ -79,7 +79,12 @@ const MosaicIndicator = GObject.registerClass(
 
             // Update system indicator icon
             this._indicator.gicon = active ? this._icon_auto_on : null;
-            this._indicator.visible = active;
+            if (ext) {
+                this._indicator.visible =
+                    ext.settings.show_indicator() && ext.auto_tiler != null;
+            } else {
+                this._indicator.visible = active;
+            }
         }
 
         _createSmartGapsSwitch(ext: Ext) {
