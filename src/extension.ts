@@ -1049,9 +1049,10 @@ export class Ext extends Ecs.System<ExtEvent> {
         }
     }
 
-    toggle_indicator() {
+    refresh_indicator() {
         if (indicator) {
-            indicator.visible = this.settings.show_indicator();
+            indicator.visible =
+                this.settings.show_indicator() && this.auto_tiler != null;
         }
     }
 
@@ -2247,7 +2248,7 @@ export class Ext extends Ecs.System<ExtEvent> {
                         _hide_skip_taskbar_windows();
                     }
                 case 'show-indicator':
-                    this.toggle_indicator();
+                    this.refresh_indicator();
             }
         });
 
@@ -2268,6 +2269,7 @@ export class Ext extends Ecs.System<ExtEvent> {
         this.connect(sessionMode, 'updated', () => {
             if (indicator) {
                 indicator.visible = !sessionMode.isLocked;
+                this.refresh_indicator();
             }
 
             if (sessionMode.isLocked) {
@@ -2635,14 +2637,13 @@ export class Ext extends Ecs.System<ExtEvent> {
             this.settings.set_tile_by_default(false);
 
             if (indicator) indicator.set_active(false);
+            this.refresh_indicator();
         }
     }
 
     auto_tile_on(restored = false) {
         this.settings.set_edge_tiling(false);
         this.hide_all_borders();
-
-        if (indicator) indicator.set_active(true);
 
         const original = this.active_workspace();
 
@@ -2675,6 +2676,9 @@ export class Ext extends Ecs.System<ExtEvent> {
                 this.on_tile_attach.bind(this)
             );
         }
+
+        if (indicator) indicator.set_active(true);
+        this.refresh_indicator();
     }
 
     /** Calls a function once windows are no longer queued for movement. */
@@ -3423,7 +3427,7 @@ export default class MosaicExtension extends Extension {
             if (!indicator) {
                 indicator = new PanelSettings.MosaicIndicator(ext);
             }
-            ext.toggle_indicator();
+            ext.refresh_indicator();
 
             ext.keybindings
                 .enable(ext, ext.keybindings.global)
