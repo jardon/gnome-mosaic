@@ -319,7 +319,7 @@ export class System<T> extends World {
 
     /** Stops pending event execution */
     stop(): void {
-        this.#executor.stop?.();
+        this.#executor.stop!();
     }
 
     /** Executs an event on the system */
