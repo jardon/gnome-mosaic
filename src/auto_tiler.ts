@@ -169,7 +169,12 @@ export class AutoTiler {
     }
 
     /** Tile a window onto a workspace */
-    attach_to_workspace(ext: Ext, win: ShellWindow, id: [number, number]) {
+    attach_to_workspace(
+        ext: Ext,
+        win: ShellWindow,
+        id: [number, number],
+        preferred: Entity | null = null
+    ) {
         if (ext.should_ignore_workspace(id[0])) {
             id = [id[0], 0];
         }
@@ -177,9 +182,16 @@ export class AutoTiler {
         const toplevel = this.forest.find_toplevel(id);
 
         if (toplevel) {
-            const onto = this.forest.largest_window_on(ext, toplevel);
+            const onto = this.forest.largest_window_on(
+                ext,
+                toplevel,
+                preferred
+            );
             if (onto) {
                 if (this.attach_to_window(ext, onto, win, {auto: 0})) {
+                    if (ext.settings.balanced_tiling()) {
+                        this.equalize_workspace(ext, id);
+                    }
                     return;
                 }
             }
@@ -192,10 +204,22 @@ export class AutoTiler {
      *
      * ## Implementation Notes
      *
-     * - First tries to tile onto the focused window
-     * - Then tries to tile onto a monitor
+     * - When balanced tiling is enabled, splits the largest window on the
+     *   workspace (preferring the previously focused window on ties) and
+     *   equalizes fork ratios to 50/50.
+     * - Otherwise first tries to tile onto the focused window, then onto a
+     *   monitor.
      */
     auto_tile(ext: Ext, win: ShellWindow, ignore_focus: boolean = false) {
+        if (ext.settings.balanced_tiling()) {
+            const preferred = ignore_focus
+                ? null
+                : ext.previously_focused(win);
+            this.detach_window(ext, win.entity, false);
+            this.attach_to_workspace(ext, win, ext.workspace_id(win), preferred);
+            return;
+        }
+
         const result = this.fetch_mode(ext, win, ignore_focus);
         this.detach_window(ext, win.entity);
         if (result.kind == ERR) {
@@ -205,6 +229,44 @@ export class AutoTiler {
             log.debug(`attaching to window ${win.entity}`);
             this.attach_to_window(ext, result.value, win, {auto: 0});
         }
+    }
+
+    /** Resets all fork ratios in a workspace tree to 50/50 while preserving orientations. */
+    equalize_workspace(ext: Ext, id: [number, number]) {
+        if (ext.should_ignore_workspace(id[0])) {
+            id = [id[0], 0];
+        }
+
+        const toplevel_entity = this.forest.find_toplevel(id);
+        if (!toplevel_entity) return;
+
+        const toplevel = this.forest.forks.get(toplevel_entity);
+        if (!toplevel) return;
+
+        const reset_fork = (fork: Fork) => {
+            const base = fork.orientation_changed
+                ? fork.depth()
+                : fork.length();
+            if (base > 0) {
+                const half = Math.round(base / 2);
+                fork.length_left = half;
+                fork.prev_length_left = half;
+            }
+            fork.prev_ratio = 0.5;
+        };
+
+        reset_fork(toplevel);
+
+        for (const child of this.forest.iter(toplevel_entity, NodeKind.FORK)) {
+            const child_fork = this.forest.forks.get(
+                (child.inner as node.NodeFork).entity
+            );
+            if (child_fork) {
+                reset_fork(child_fork);
+            }
+        }
+
+        this.tile(ext, toplevel, toplevel.area);
     }
 
     /** Destroy all widgets owned by this object. Call before dropping. */
@@ -221,7 +283,7 @@ export class AutoTiler {
     }
 
     /** Detaches the window from a tiling branch, if it is attached to one. */
-    detach_window(ext: Ext, win: Entity) {
+    detach_window(ext: Ext, win: Entity, equalize: boolean = true) {
         this.attached.take_with(win, (prev_fork: Entity) => {
             const reflow_fork = this.forest.detach(prev_fork, win);
 
@@ -237,7 +299,14 @@ export class AutoTiler {
                     fork.smart_gapped = true;
                 }
 
-                this.tile(ext, fork, fork.area);
+                if (equalize && ext.settings.balanced_tiling()) {
+                    this.equalize_workspace(ext, [
+                        fork.monitor,
+                        fork.workspace,
+                    ]);
+                } else {
+                    this.tile(ext, fork, fork.area);
+                }
             }
 
             ext.windows.with(win, info => (info.ignore_detach = false));
