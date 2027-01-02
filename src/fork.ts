@@ -366,10 +366,11 @@ export class Fork {
                 }
             }
 
-            area.x += ext.gap_outer;
-            area.y += ext.gap_outer;
-            area.width -= ext.gap_outer * 2;
-            area.height -= ext.gap_outer * 2;
+            const gaps = ext.outer_gaps();
+            area.x += gaps.left;
+            area.y += gaps.top;
+            area.width -= gaps.left + gaps.right;
+            area.height -= gaps.top + gaps.bottom;
 
             this.set_area(area.clone());
             this.measure(forest, ext, area, forest.on_record());

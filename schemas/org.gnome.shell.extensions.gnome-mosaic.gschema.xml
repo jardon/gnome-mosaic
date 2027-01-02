@@ -33,6 +33,26 @@
             <summary>Gap surrounding tiled windows, in pixels</summary>
         </key>
 
+        <key type="u" name="gap-outer-top">
+            <default>0</default>
+            <summary>Gap above tiled windows, in pixels (0 uses the gap-outer value)</summary>
+        </key>
+
+        <key type="u" name="gap-outer-right">
+            <default>0</default>
+            <summary>Gap to the right of tiled windows, in pixels (0 uses the gap-outer value)</summary>
+        </key>
+
+        <key type="u" name="gap-outer-bottom">
+            <default>0</default>
+            <summary>Gap below tiled windows, in pixels (0 uses the gap-outer value)</summary>
+        </key>
+
+        <key type="u" name="gap-outer-left">
+            <default>0</default>
+            <summary>Gap to the left of tiled windows, in pixels (0 uses the gap-outer value)</summary>
+        </key>
+
         <key type="b" name="show-title">
             <default>true</default>
             <summary>Show title bars on windows with server-side decorations</summary>

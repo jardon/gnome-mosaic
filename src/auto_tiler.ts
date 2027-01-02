@@ -80,10 +80,11 @@ export class AutoTiler {
         fork.smart_gapped = smart_gaps && fork.right === null;
 
         if (!fork.smart_gapped) {
-            rect.x += ext.gap_outer;
-            rect.y += ext.gap_outer;
-            rect.width -= ext.gap_outer * 2;
-            rect.height -= ext.gap_outer * 2;
+            const gaps = ext.outer_gaps();
+            rect.x += gaps.left;
+            rect.y += gaps.top;
+            rect.width -= gaps.left + gaps.right;
+            rect.height -= gaps.top + gaps.bottom;
         }
 
         if (fork.left.inner.kind === 2) {
@@ -108,10 +109,11 @@ export class AutoTiler {
         let rect = ext.monitor_work_area(workspace_id[0]);
 
         if (!smart_gaps) {
-            rect.x += ext.gap_outer;
-            rect.y += ext.gap_outer;
-            rect.width -= ext.gap_outer * 2;
-            rect.height -= ext.gap_outer * 2;
+            const gaps = ext.outer_gaps();
+            rect.x += gaps.left;
+            rect.y += gaps.top;
+            rect.width -= gaps.left + gaps.right;
+            rect.height -= gaps.top + gaps.bottom;
         }
 
         const [entity, fork] = this.forest.create_toplevel(
@@ -148,10 +150,11 @@ export class AutoTiler {
                     fork.smart_gapped = false;
                     let rect = ext.monitor_work_area(fork.monitor);
 
-                    rect.x += ext.gap_outer;
-                    rect.y += ext.gap_outer;
-                    rect.width -= ext.gap_outer * 2;
-                    rect.height -= ext.gap_outer * 2;
+                    const gaps = ext.outer_gaps();
+                    rect.x += gaps.left;
+                    rect.y += gaps.top;
+                    rect.width -= gaps.left + gaps.right;
+                    rect.height -= gaps.top + gaps.bottom;
 
                     fork.set_area(rect);
                 }
