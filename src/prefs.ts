@@ -87,6 +87,7 @@ function generateKeyBindingsPage(gioSettings: any) {
     });
     page.add(windowGroup);
     addKeybindingRows(windowGroup, gioSettings, [
+        ['promote-to-master', _('Promote window to master')],
         ['tile-swap-left', _('Swap window left')],
         ['tile-swap-down', _('Swap window down')],
         ['tile-swap-up', _('Swap window up')],

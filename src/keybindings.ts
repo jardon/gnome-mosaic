@@ -42,6 +42,13 @@ export class Keybindings {
                 }
             },
 
+            'promote-to-master': () => {
+                const win = ext.focus_window();
+                if (win && ext.auto_tiler?.promote_to_master(ext, win)) {
+                    ext.register_fn(() => win.activate(ext, true));
+                }
+            },
+
             'toggle-floating': () => ext.auto_tiler?.toggle_floating(ext),
 
             'toggle-tiling': () => ext.toggle_tiling(),

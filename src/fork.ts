@@ -191,7 +191,7 @@ export class Fork {
         let check_right = () => {
             if (this.right) {
                 const inner = this.right.inner;
-                if (inner.kind === 2) {
+                if (inner.kind === 2 && Ecs.entity_eq(inner.entity, a.entity)) {
                     closure = () => {
                         inner.entity = b.entity;
                     };
